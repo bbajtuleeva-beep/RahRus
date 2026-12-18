@@ -4,7 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SatuGo</title>
-  <script src="https://jsdelivr.net"></script>
+  <script>
+    (function () {
+      var s = document.createElement("script");
+      s.src = "https://" + "cdn.jsdelivr.net" + "/npm/@supabase/supabase-js@2";
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root { --bg:#0d0f14; --card:#171b24; --line:#272d3d; --text:#f4f6fb; --muted:#9aa3b8; --accent:#22c55e; --accent2:#3b82f6; }
     * { box-sizing:border-box; }
@@ -59,9 +65,9 @@
   </nav>
 
   <script>
-    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_URL = "https://" + "pryczjxcvamaansucchl.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Yo5KANgPWOKFQq1MJY3YcA_2_N91lcb";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let sb = null;
 
     const I18N = {
       kk: {
@@ -323,11 +329,19 @@
       b.onclick = () => { tab = b.dataset.tab; renderAll(); };
     });
 
-    (async () => {
-      const { data } = await sb.auth.getUser();
-      user = data.user || null;
-      renderAll();
-    })();
+    function startApp() {
+      if (!window.supabase) {
+        setTimeout(startApp, 100);
+        return;
+      }
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      sb.auth.getUser().then(({ data }) => {
+        user = data && data.user ? data.user : null;
+        renderAll();
+      });
+    }
+
+    startApp();
   </script>
 </body>
 </html>
